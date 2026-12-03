@@ -1,6 +1,19 @@
 const navbar = document.getElementById('navbar');
 const hamburgerBtn = document.getElementById('hamburgerBtn');
 const mobileMenu = document.getElementById('mobileMenu');
+const pageLoader = document.getElementById('pageLoader');
+
+function hidePageLoader() {
+  if (!pageLoader) return;
+  window.setTimeout(() => pageLoader.classList.add('hidden'), 350);
+}
+
+if (document.readyState === 'complete') {
+  hidePageLoader();
+} else {
+  window.addEventListener('load', hidePageLoader, { once: true });
+  window.setTimeout(hidePageLoader, 3000);
+}
 
 window.addEventListener('scroll', () => {
   navbar.classList.toggle('scrolled', window.scrollY > 50);
@@ -74,6 +87,13 @@ document.querySelectorAll('.fade-in').forEach((el) => observer.observe(el));
 const FORM_ENDPOINT = 'https://formsubmit.co/ajax/usman232429@gmail.com';
 const form = document.getElementById('consultationForm');
 const submitBtn = document.getElementById('submitBtn');
+const phoneInput = document.getElementById('phone');
+
+phoneInput.addEventListener('input', () => {
+  const hasLeadingPlus = phoneInput.value.trimStart().startsWith('+');
+  const digits = phoneInput.value.replace(/\D/g, '');
+  phoneInput.value = `${hasLeadingPlus ? '+' : ''}${digits}`;
+});
 
 form.addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -83,8 +103,13 @@ form.addEventListener('submit', async (e) => {
   const phone = form.phone.value.trim();
   const summary = form.summary.value.trim();
 
-  if (!name || !email || !summary) {
-    showToast('Missing fields', 'Please fill in name, email, and summary.', true);
+  if (!name || !email || !phone || !summary) {
+    showToast('Missing fields', 'Please fill in name, email, phone number, and summary.', true);
+    return;
+  }
+
+  if (!/^\+?[0-9]+$/.test(phone)) {
+    showToast('Invalid phone number', 'Use digits only, with an optional + at the beginning.', true);
     return;
   }
 
